@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relicário · entrar</title>
+<link rel="icon" href="/logo.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#101114">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body class="login">
+<form method="post" action="/login" class="login-box">
+  <img src="/logo.svg" alt="" width="56" height="56">
+  <h1>Relicário</h1>
+  <label for="senha">Senha</label>
+  <input id="senha" name="senha" type="password" autocomplete="current-password" autofocus required>
+  <p class="err" id="err" hidden>Senha incorreta.</p>
+  <button class="btn primary" type="submit">Entrar</button>
+</form>
+<script src="/i18n.js"></script>
+<script src="/i18n-en.js"></script>
+<script src="/i18n-es.js"></script>
+<script>if (location.search.includes('erro')) document.getElementById('err').hidden = false</script>
+</body>
+</html>

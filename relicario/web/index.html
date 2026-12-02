@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="token" content="__TOKEN__">
+<title>Relicário</title>
+<link rel="icon" href="/logo.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#101114">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn only-mobile" id="menu-btn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <a class="brand" href="#/inicio" title="Início"><img src="/logo.svg" alt="" width="28" height="28"><span>Relicário</span><b id="appname"></b></a>
+  <input id="q" type="search" placeholder="Buscar fotos e álbuns" autocomplete="off">
+</header>
+<nav class="side" id="side">
+  <label class="grp"><span>Ver</span><select id="grp" aria-label="Aparelho"></select></label>
+  <div id="nav"></div>
+  <div class="vault-info" id="vault-info"></div>
+</nav>
+<main id="main"></main>
+<nav class="bottom" id="bottom"></nav>
+<div class="selbar" id="selbar" hidden></div>
+<div class="job" id="job" hidden></div>
+<dialog id="viewer" class="viewer"></dialog>
+<dialog id="dlg" class="dlg"></dialog>
+<dialog id="show" class="show"></dialog>
+<script src="/i18n.js"></script>
+<script src="/i18n-en.js"></script>
+<script src="/i18n-es.js"></script>
+<script src="/app.js"></script>
+<script src="/show.js"></script>
+<script>if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('/sw.js').catch(() => {})</script>
+</body>
+</html>

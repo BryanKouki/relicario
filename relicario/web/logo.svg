@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <path id="p" d="M50 50C38 47 27 36 29 22C31 10 44 5 54 10C63 15 64 27 58 37C55 42 52 46 50 50Z"/>
+  </defs>
+  <use href="#p" fill="#F2545B"/>
+  <use href="#p" fill="#F7B32B" transform="rotate(90 50 50)"/>
+  <use href="#p" fill="#1FAE7A" transform="rotate(180 50 50)"/>
+  <use href="#p" fill="#3A6FF0" transform="rotate(270 50 50)"/>
+  <circle cx="50" cy="50" r="7" fill="#fff"/>
+</svg>
