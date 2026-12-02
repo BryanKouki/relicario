@@ -37,7 +37,7 @@ class Formats(unittest.TestCase):
         Image.new('RGB', (4032, 3024), (200, 120, 40)).save(self.src / 'IMG_4001.HEIC', exif=ex.tobytes())
         r = self.add('IMG_4001.HEIC')
         self.assertEqual((r['model'], r['w'], r['h']), ('iPhone 15', 3024, 4032), 'em pé, como foi tirada')
-        self.assertTrue(r['path'].startswith('Fotos/2025/2025-12/'))
+        self.assertTrue(r['path'].startswith('Photos/2025/2025-12/'))
         self.assertTrue(self.v.thumb(r['id']).exists())
         self.assertTrue(self.v.preview(r['id']).name.endswith('_p.webp'), 'HEIC vira WEBP para o navegador')
 

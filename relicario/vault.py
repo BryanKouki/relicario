@@ -1,4 +1,5 @@
-"""Cofre: uma pasta no HD/SSD externo com Fotos/, Drive/, Lixeira/ e .relicario/ (banco e miniaturas).
+"""Cofre: uma pasta no HD/SSD externo com Photos/, Drive/, Trash/ e .relicario/ (banco e miniaturas).
+Os nomes das pastas são em inglês em qualquer idioma da tela: o mesmo HD abre igual em qualquer idioma.
 
 Regra de ouro: nada aqui apaga arquivo do usuário. Mover para a Lixeira é reversível, gravar nunca
 sobrescreve (o nome ganha " (1)") e os únicos unlink são de cópias temporárias feitas pelo próprio programa.
@@ -262,7 +263,7 @@ CREATE INDEX IF NOT EXISTS album_media ON album_items(media);
 CREATE INDEX IF NOT EXISTS faces_media ON faces(media);
 CREATE INDEX IF NOT EXISTS faces_person ON faces(person);
 """
-RESERVED = {'fotos', 'drive', 'lixeira', '.relicario'}
+RESERVED = {'photos', 'drive', 'trash', 'fotos', 'lixeira', '.relicario'}  # inclui os nomes antigos
 # Coleções do Google Fotos -> filtro SQL (as da Pasta trancada nunca aparecem fora dela)
 VIEWS = {
     'all': 'archived=0 AND locked=0', 'fav': 'fav=1 AND locked=0', 'videos': "kind='video' AND locked=0",
@@ -278,17 +279,19 @@ FLAGS = {'fav', 'archived', 'locked'}
 class Vault:
     def __init__(self, root):
         self.root = Path(root).resolve()
-        self.trash = self.root / 'Lixeira'
+        self.trash = self.root / 'Trash'
         self.sys = self.root / '.relicario'
         self.thumbs, self.tmp = self.sys / 'thumbs', self.sys / 'tmp'
         shutil.rmtree(self.tmp, ignore_errors=True)  # só cópias temporárias nossas de uma execução interrompida
-        for d in (self.trash, self.thumbs, self.tmp):
+        for d in (self.thumbs, self.tmp):
             d.mkdir(parents=True, exist_ok=True)
         self.lock = threading.RLock()
         self.db = sqlite3.connect(self.sys / 'relicario.db', check_same_thread=False, isolation_level=None)
         self.db.row_factory = sqlite3.Row
         self.db.executescript('PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;' + SCHEMA)
         self._migrate()
+        self._english_folders()
+        self.trash.mkdir(exist_ok=True)
         self.db.executescript(INDEXES)
         self.gate = threading.Semaphore(4)  # miniaturas geradas sob demanda em paralelo, sem travar a máquina
 
@@ -311,6 +314,34 @@ class Vault:
                 self.db.execute(f'ALTER TABLE devices ADD COLUMN {col} INTEGER')
         if not self.db.execute('SELECT 1 FROM groups').fetchone():
             self.db.execute("INSERT INTO groups VALUES(1, 'Principal', '')")  # o grupo 1 fica na raiz do cofre
+
+    def _move_prefix(self, old, new):
+        """Renomeia uma pasta do cofre (caminho relativo) e corrige os caminhos guardados no banco.
+        Se a pasta nova já existir, não mexe: os caminhos antigos continuam valendo."""
+        src, dst = self.root / old, self.root / new
+        if not src.is_dir() or dst.exists():
+            return False
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        os.rename(src, dst)  # no mesmo HD é instantâneo: nada é copiado nem apagado
+        for table, col in (('media', 'path'), ('trash', 'orig'), ('trash', 'here')):
+            self.db.execute(f'UPDATE {table} SET {col} = ? || substr({col}, ?) WHERE {col} = ? OR substr({col}, 1, ?) = ?',
+                            (new, len(old) + 1, old, len(old) + 1, old + '/'))
+        return True
+
+    def _english_folders(self):
+        """Cofres de antes dos nomes em inglês: Fotos -> Photos, Lixeira -> Trash,
+        Drive/Celular -> Drive/Phone e Drive/Apresentações -> Drive/Slideshows."""
+        with self.lock:
+            self._move_prefix('Lixeira', 'Trash')
+            for gid, d in self.db.execute('SELECT id, dir FROM groups').fetchall():
+                p = f'{d}/' if d else ''
+                for old, new in (('Fotos', 'Photos'), ('Drive/Celular', 'Drive/Phone'), ('Drive/Apresentações', 'Drive/Slideshows')):
+                    moved = self._move_prefix(p + old, p + new)
+                    self._move_prefix(f'Trash/{p}{old}', f'Trash/{p}{new}')
+                    if moved and old.startswith('Drive/'):  # estrelas guardam o caminho dentro do Drive; só se a pasta foi renomeada agora
+                        o, n = old[6:], new[6:]
+                        self.db.execute('UPDATE OR IGNORE stars SET path = ? || substr(path, ?) '
+                                        'WHERE grp=? AND (path=? OR substr(path, 1, ?) = ?)', (n, len(o) + 1, gid, o, len(o) + 1, o + '/'))
 
     def q(self, sql, args=()):
         with self.lock:
@@ -432,8 +463,8 @@ class Vault:
                 continue
             new = m['path']
             if not m['trashed'] and p.exists():
-                sub = p.relative_to(d_src / 'Fotos') if (d_src / 'Fotos') in p.parents else Path(p.name)
-                new = self.rel(place(p, d_dst / 'Fotos' / sub))
+                sub = p.relative_to(d_src / 'Photos') if (d_src / 'Photos') in p.parents else Path(p.name)
+                new = self.rel(place(p, d_dst / 'Photos' / sub))
             self.db.execute('UPDATE media SET grp=?, path=? WHERE id=?', (dst, new, m['id']))
         if (d_src / 'Drive').exists():
             self._merge_dir(d_src / 'Drive', self.drive_dir(dst), dst)
@@ -492,7 +523,7 @@ class Vault:
             info = read_meta(staged, self.thumb_file(h), name)
             taken = info.get('taken') or int(mtime or time.time())
             t = time.localtime(taken)
-            folder = self.group_dir(grp) / 'Fotos' / f'{t.tm_year}' / f'{t.tm_year}-{t.tm_mon:02d}'
+            folder = self.group_dir(grp) / 'Photos' / f'{t.tm_year}' / f'{t.tm_year}-{t.tm_mon:02d}'
             with self.lock:
                 row = self.q(sql, (grp, h))
                 if not row:
@@ -759,7 +790,7 @@ class Vault:
         out = [dict(r) | {'name': Path(r['orig']).name} for r in
                self.q('SELECT id, orig, here, media, at, why FROM trash WHERE grp=? ORDER BY at DESC', (int(grp),))]
         if kind:
-            out = [t for t in out if (t['media'] is not None or bool(re.search(r'(^|/)Fotos/', t['orig']))) == (kind == 'fotos')]
+            out = [t for t in out if (t['media'] is not None or bool(re.search(r'(^|/)(Photos|Fotos)/', t['orig']))) == (kind == 'fotos')]
         return out
 
     def restore(self, ids):

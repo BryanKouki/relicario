@@ -64,7 +64,7 @@ class Core(unittest.TestCase):
         j = self.backup()
         self.assertEqual((j.new, j.failed, j.done), (4, 0, 5), j.errors)  # a cópia idêntica não entra de novo
         self.assertEqual(digest(self.cam), before, 'a origem nunca pode mudar')
-        fotos = self.v.root / 'Fotos'
+        fotos = self.v.root / 'Photos'
         self.assertTrue((fotos / '2024/2024-05/IMG_0001.JPG').exists())
         self.assertTrue((fotos / '2023/2023-01/IMG_0002.JPG').exists())
         self.assertTrue((fotos / '2023/2023-11/MVI_0003.MP4').exists())  # data lida do mvhd
@@ -195,7 +195,7 @@ class Core(unittest.TestCase):
             d.key = key
             jobs.backup(self.v, d, lib, job)
         self.assertEqual((len(self.v.list_media(a)), len(self.v.list_media(b))), (4, 2))
-        self.assertTrue(self.v.get(self.v.list_media(b)[0][0])['path'].startswith('A52s/Fotos/'))
+        self.assertTrue(self.v.get(self.v.list_media(b)[0][0])['path'].startswith('A52s/Photos/'))
         self.v.upload_drive(a, io.BytesIO(b'velho'), 5, '', 'rg.pdf')
         os.utime(self.v.drive_path(a, 'rg.pdf'), (1000, 1000))
         self.v.upload_drive(b, io.BytesIO(b'novo'), 4, '', 'rg.pdf')
@@ -221,13 +221,13 @@ class Core(unittest.TestCase):
         def phone_file(data, mtime, dev):
             f = self.v.tmp / f'{dev}-{mtime}'
             f.write_bytes(data)
-            return self.v.put_phone_file(g, 'Celular/Documents/rg.pdf', f, mtime, dev=dev,
+            return self.v.put_phone_file(g, 'Phone/Documents/rg.pdf', f, mtime, dev=dev,
                                          item={'p': 'x/Documents/rg.pdf', 's': len(data), 'm': mtime})
         self.assertEqual(phone_file(b'v1', 1000, 'A37'), 'novo')
         self.assertEqual(phone_file(b'v2', 2000, 'A52s'), 'atualizado')
         self.assertEqual(phone_file(b'v1', 1000, 'A37-de-novo'), 'antigo')
         self.assertEqual(phone_file(b'v2', 2000, 'outro'), 'igual')
-        self.assertEqual(self.v.drive_path(g, 'Celular/Documents/rg.pdf').read_bytes(), b'v2')
+        self.assertEqual(self.v.drive_path(g, 'Phone/Documents/rg.pdf').read_bytes(), b'v2')
         old = self.v.list_trash(g)
         self.assertEqual((len(old), old[0]['why']), (1, 'versão anterior'))
         self.assertEqual((self.v.root / old[0]['here']).read_bytes(), b'v1', 'a versão antiga continua guardada')
@@ -277,13 +277,47 @@ class Migration(unittest.TestCase):
                 " make TEXT, model TEXT, lat REAL, lon REAL, dhash INTEGER, blur REAL, screenshot INTEGER DEFAULT 0,"
                 " source TEXT, added INTEGER, fav INTEGER DEFAULT 0, trashed INTEGER DEFAULT 0, meta TEXT);"
                 "CREATE TABLE trash(id INTEGER PRIMARY KEY, orig TEXT NOT NULL, here TEXT NOT NULL, media INTEGER, at INTEGER);"
-                "INSERT INTO media(hash, path, name, kind, taken) VALUES('abc', 'Fotos/2024/2024-01/a.jpg', 'a.jpg', 'photo', 1);")
+                "INSERT INTO media(hash, path, name, kind, taken) VALUES('abc', 'Fotos/2024/2024-01/a.jpg', 'a.jpg', 'photo', 1);"
+                "INSERT INTO media(hash, path, name, kind, taken, trashed) VALUES('def', 'Lixeira/Fotos/2024/2024-01/b.jpg', 'b.jpg', 'photo', 2, 1);"
+                "INSERT INTO trash(orig, here, media, at) VALUES('Fotos/2024/2024-01/b.jpg', 'Lixeira/Fotos/2024/2024-01/b.jpg', 2, 1);")
             db.commit()
             db.close()
+            # o layout antigo, com nomes em português
+            for rel, data in (('Fotos/2024/2024-01/a.jpg', b'a'), ('Lixeira/Fotos/2024/2024-01/b.jpg', b'b'),
+                              ('Drive/Celular/Documents/rg.pdf', b'rg'), ('Drive/Apresentações/festa.webm', b'video')):
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_bytes(data)
             v = Vault(root)
+            v.mkdir(1, '', 'Celular')  # depois da troca, uma pasta do usuário com o nome antigo
+            v.star(1, ['Celular'], True)
+            v.db.close()
+            v = Vault(root)  # reabrir não mexe nela nem na estrela dela
+            self.assertEqual([e['path'] for e in v.starred(1)], ['Celular'])
             self.assertEqual(v.list_media(1)[0][0], 1)
-            self.assertEqual(v.get(1)['path'], 'Fotos/2024/2024-01/a.jpg')
+            self.assertEqual(v.get(1)['path'], 'Photos/2024/2024-01/a.jpg')
+            self.assertEqual(v.file(1).read_bytes(), b'a', 'a foto foi junto, sem cópia')
+            self.assertFalse((root / 'Fotos').exists())
+            self.assertFalse((root / 'Lixeira').exists())
+            self.assertEqual(v.drive_path(1, 'Phone/Documents/rg.pdf').read_bytes(), b'rg')
+            self.assertEqual(v.drive_path(1, 'Slideshows/festa.webm').read_bytes(), b'video')
+            t = v.list_trash(1, 'fotos')
+            self.assertEqual((t[0]['orig'], t[0]['here']), ('Photos/2024/2024-01/b.jpg', 'Trash/Photos/2024/2024-01/b.jpg'))
+            v.restore([t[0]['id']])
+            self.assertEqual((root / 'Photos/2024/2024-01/b.jpg').read_bytes(), b'b', 'a foto da Lixeira volta para Photos')
             self.assertEqual(v.libraries()[0]['name'], 'Principal')
+            v.db.close()
+
+    def test_old_star_is_renamed(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t) / 'cofre'
+            v = Vault(root)
+            (root / 'Drive/Phone').mkdir(parents=True, exist_ok=True)
+            (root / 'Drive/Phone').rename(root / 'Drive/Celular')  # um HD de antes, já com a pasta antiga
+            (root / 'Drive/Celular/a.txt').write_text('x')
+            v.db.execute("INSERT INTO stars VALUES(1, 'Celular/a.txt')")
+            v.db.close()
+            v = Vault(root)
+            self.assertEqual([e['path'] for e in v.starred(1)], ['Phone/a.txt'], 'a estrela acompanha a pasta renomeada')
             v.db.close()
 
 

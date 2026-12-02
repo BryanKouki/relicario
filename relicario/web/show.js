@@ -1,6 +1,6 @@
 'use strict';
 // Apresentação: fotos e vídeos em tela cheia, com música. O mesmo desenho (canvas) pode ser gravado como vídeo
-// e salvo no Drive, em "Apresentações". Usa api, dialog, toast, put e LIST do app.js.
+// e salvo no Drive, na pasta Slideshows. Usa api, dialog, toast, put e LIST do app.js.
 const SHOW = $('#show');
 const FADE = 0.8;  // segundos de transição
 
@@ -21,7 +21,7 @@ async function showFlow(rows, title) {
       <option value="local">Escolher um arquivo do computador…</option></select></label>
     <input type="file" id="sf" accept="audio/*" hidden>
     <label class="switch"><input type="checkbox" id="sv" checked> Tocar o som dos vídeos</label>
-    <p class="muted"><span id="se">${plural(rows.length, 'item', 'itens')}, cerca de ${fmtDur(estimate(rows, 5))}.</span> "Salvar como vídeo" grava a apresentação enquanto ela passa e guarda no Drive, em Apresentações.</p>
+    <p class="muted"><span id="se">${plural(rows.length, 'item', 'itens')}, cerca de ${fmtDur(estimate(rows, 5))}.</span> "Salvar como vídeo" grava a apresentação enquanto ela passa e guarda no Drive, na pasta Slideshows.</p>
     <div class="acts"><button class="btn" value="">Cancelar</button><button class="btn" value="rec">Salvar como vídeo</button>
       <button class="btn primary" value="play">${svg('play')}Apresentar</button></div>`,
     d => {
@@ -218,7 +218,7 @@ class Show {
     const blob = new Blob(chunks, { type: 'video/webm' });
     if (!blob.size) return toast('A gravação saiu vazia e não foi salva. Deixe a janela aberta e visível enquanto grava.');
     const name = `${this.opts.title.replace(/[<>:"/\\|?*]/g, '_')}.webm`;
-    await uploadAll([new File([blob], name, { type: 'video/webm' })], f => `/api/drive/upload?dir=${encodeURIComponent('Apresentações')}&name=${encodeURIComponent(f.name)}`);
-    toast(`Vídeo salvo no Drive, em Apresentações (${fmtSize(blob.size)}).`);
+    await uploadAll([new File([blob], name, { type: 'video/webm' })], f => `/api/drive/upload?dir=${encodeURIComponent('Slideshows')}&name=${encodeURIComponent(f.name)}`);
+    toast(`Vídeo salvo no Drive, na pasta Slideshows (${fmtSize(blob.size)}).`);
   }
 }

@@ -228,7 +228,7 @@ async function pickFolder() {
 function viewSetup() {
   main.innerHTML = `<div class="empty"><img src="/logo.svg" width="72" height="72" alt="">
     <h2>Onde guardar suas fotos?</h2>
-    <p>Escolha uma pasta no HD ou SSD externo. O Relicário cria nela as pastas Fotos, Drive e Lixeira.</p>
+    <p>Escolha uma pasta no HD ou SSD externo. O Relicário cria nela as pastas Photos, Drive e Trash.</p>
     ${ST.faltando ? `<p>A pasta <b>${esc(ST.faltando)}</b> não foi encontrada. O HD está conectado?</p>` : ''}
     ${ST.local ? '<p style="margin-top:16px"><button class="btn primary" id="pick">Escolher pasta</button></p>'
                : '<p>Escolha a pasta no computador onde o Relicário está aberto.</p>'}</div>`;
@@ -886,7 +886,7 @@ async function viewDevices() {
       <li><b>Android:</b> ligue o cabo, desbloqueie e, na notificação "USB", escolha "Transferência de arquivos".</li>
       <li><b>iPhone:</b> ligue o cabo, desbloqueie e toque em "Confiar". Para guardar o HEIC original, em Ajustes › Fotos escolha "Manter originais".</li>
       <li><b>Câmera:</b> coloque o cartão no leitor do PC, ou ligue a câmera pelo USB.</li>
-      <li>O backup copia fotos e vídeos de todo o celular, e também Documents, Download, Music, Recordings e os documentos e áudios do WhatsApp e do Telegram, que vão para o Drive, na pasta Celular.</li>
+      <li>O backup copia fotos e vídeos de todo o celular, e também Documents, Download, Music, Recordings e os documentos e áudios do WhatsApp e do Telegram, que vão para o Drive, na pasta Phone.</li>
       <li>Nada é apagado do aparelho. Na próxima vez, só o que é novo é copiado. Em aparelhos combinados, se o mesmo arquivo vier dos dois, fica a versão mais nova, e a anterior vai para a Lixeira.</li></ul></div>`;
   if (ST.local) $('#folder').onclick = safe(async () => {
     const p = await pickFolder();
@@ -1082,8 +1082,8 @@ async function viewSugg() {
 async function viewTrash(kind) {
   const items = await api(`/api/trash?kind=${kind}`);
   selActions = () => [{ label: 'Restaurar', icon: 'restore', fn: async () => { await api('/api/trash/restore', { ids: ids().map(Number) }); route(); } }];
-  main.innerHTML = `<div class="head"><h1>Lixeira</h1>${ST.local ? `<button class="btn" id="ex">${svg('open')}Abrir a pasta Lixeira</button>` : ''}</div>
-    <p class="muted" style="margin-bottom:16px">O Relicário nunca apaga arquivos. Para liberar espaço de vez, apague pelo Explorer na pasta Lixeira do HD.</p>
+  main.innerHTML = `<div class="head"><h1>Lixeira</h1>${ST.local ? `<button class="btn" id="ex">${svg('open')}Abrir a pasta da Lixeira</button>` : ''}</div>
+    <p class="muted" style="margin-bottom:16px">O Relicário nunca apaga arquivos. Para liberar espaço de vez, apague pelo Explorer na pasta Trash do HD.</p>
     ${items.length ? `<table class="list"><thead><tr><th style="width:32px"></th><th>Nome</th><th class="hide-m">Estava em</th><th>Movido em</th></tr></thead><tbody>
       ${items.map(t => `<tr class="item" data-p="${t.id}"><td><input type="checkbox" aria-label="Selecionar"></td>
         <td class="name">${t.media ? `<img src="/t/${t.media}" alt="" loading="lazy">` : svg('file')}<span>${esc(t.name)}${t.why ? `<br><span class="muted">${esc(t.why)}</span>` : ''}</span></td>

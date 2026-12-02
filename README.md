@@ -28,14 +28,14 @@ Then double-click `Relicario.pyw` (or run `python -m relicario`). Requires Pytho
 
 #### Where files are kept
 
-Folder names on the drive are in Portuguese, whatever the interface language:
+Folder names on the drive are always in English, whatever the interface language, so the same drive opens the same way in any language:
 
 ```
 Relicario/
-  Fotos/year/year-month/...  photos and videos of the first device, with their original names
-  Drive/                     its files (Drive/Celular = Documents, Download, WhatsApp...)
-  A52s/Fotos, A52s/Drive     each further device gets its own folder
-  Lixeira/                   what was removed (the trash); only you delete it, in Explorer
+  Photos/2026/2026-11/...    photos and videos of the first device, by year and month, with their original names
+  Drive/                     its files (Drive/Phone = Documents, Download, WhatsApp...; Drive/Slideshows = saved slideshows)
+  A52s/Photos, A52s/Drive    each further device gets its own folder
+  Trash/                     what was removed; only you delete it, in Explorer
   .relicario/                database (SQLite) and thumbnails
 ```
 
@@ -129,12 +129,14 @@ Depois, dois cliques em `Relicario.pyw` (ou `python -m relicario`). Requer Pytho
 
 #### Onde ficam os arquivos
 
+Os nomes das pastas no HD são sempre em inglês, em qualquer idioma da tela, para o mesmo HD abrir igual em qualquer idioma (Photos = Fotos, Trash = Lixeira):
+
 ```
 Relicario/
-  Fotos/ano/ano-mês/...   fotos e vídeos do primeiro aparelho, com o nome original
-  Drive/                  arquivos dele (Drive/Celular = Documents, Download, WhatsApp...)
-  A52s/Fotos, A52s/Drive  cada aparelho seguinte tem a própria pasta
-  Lixeira/                o que saiu; só você apaga, pelo Explorer
+  Photos/2026/2026-11/... fotos e vídeos do primeiro aparelho, por ano e mês, com o nome original
+  Drive/                  arquivos dele (Drive/Phone = Documents, Download, WhatsApp...; Drive/Slideshows = apresentações salvas)
+  A52s/Photos, A52s/Drive cada aparelho seguinte tem a própria pasta
+  Trash/                  o que saiu (a Lixeira); só você apaga, pelo Explorer
   .relicario/             banco (SQLite) e miniaturas
 ```
 

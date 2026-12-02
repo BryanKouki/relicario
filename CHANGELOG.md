@@ -49,7 +49,7 @@ First release.
 **Slideshows**
 - Photos and videos in full screen, from a selection or an album, with gentle zoom, transitions and a blurred background for portrait photos.
 - Videos with sound, and the music lowers while a video speaks. Music from Drive or from the computer.
-- **Save as video**: records the slideshow at 1920×1080 (WebM) and keeps it in Drive, in "Apresentações".
+- **Save as video**: records the slideshow at 1920×1080 (WebM) and keeps it in Drive, in the Slideshows folder.
 
 **People (AI on the computer)**
 - Face recognition that runs only on the computer (onnxruntime), sending nothing to the internet.
@@ -89,6 +89,7 @@ First release.
   - backup only copies;
   - the Trash can be undone;
   - writing never overwrites: a repeated name becomes `name (1)`.
+- Folder names on the drive (Photos, Drive, Trash) are the same in any interface language.
 - Copies go through a temporary folder and only reach their final place once complete.
 - Protection against disconnection mid-copy (loose cable, locked phone, removed card, drive turned off):
   - the copy is checked against the size reported by the device and, when the iPhone converts, the image must open whole;
@@ -147,7 +148,7 @@ Primeira versão.
 **Apresentações**
 - Fotos e vídeos em tela cheia, a partir de uma seleção ou de um álbum, com zoom suave, transições e fundo desfocado para fotos em pé.
 - Vídeos com som, e a música abaixa enquanto o vídeo fala. Música do Drive ou do computador.
-- **Salvar como vídeo**: grava a apresentação em 1920×1080 (WebM) e guarda no Drive, em "Apresentações".
+- **Salvar como vídeo**: grava a apresentação em 1920×1080 (WebM) e guarda no Drive, na pasta Slideshows.
 
 **Pessoas (IA no computador)**
 - Reconhecimento de rostos que roda só no computador (onnxruntime), sem enviar nada para a internet.
@@ -187,6 +188,7 @@ Primeira versão.
   - o backup só copia;
   - a Lixeira é reversível;
   - gravar nunca sobrescreve: um nome repetido vira `nome (1)`.
+- Os nomes das pastas no HD (Photos, Drive, Trash) são os mesmos em qualquer idioma da tela.
 - Cópias passam por uma pasta temporária e só vão para o lugar final quando terminam inteiras.
 - Proteção contra desconexão no meio da cópia (cabo solto, celular bloqueado, cartão removido, HD desligado):
   - a cópia é conferida contra o tamanho informado pelo aparelho e, quando o iPhone converte, a imagem precisa abrir inteira;

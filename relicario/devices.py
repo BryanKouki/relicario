@@ -18,7 +18,7 @@ from .vault import MEDIA, NO_WINDOW, PHOTO, copy_hash, safe_name
 
 PS = Path(__file__).with_name('mtp.ps1')
 k32 = ctypes.windll.kernel32 if os.name == 'nt' else None
-SKIP_DIRS = {'System Volume Information', '$RECYCLE.BIN', 'Lixeira', '.relicario', 'WhatsApp Stickers'}
+SKIP_DIRS = {'System Volume Information', '$RECYCLE.BIN', 'Trash', 'Lixeira', '.relicario', 'WhatsApp Stickers'}
 _WA = 'Android/media/com.whatsapp/WhatsApp/Media/'
 # Pastas do celular que vão para o Drive do grupo (fotos e vídeos de qualquer pasta já vão para Fotos)
 PHONE_FOLDERS = ['Documents', 'Download', 'Music', 'Recordings', 'Audiobooks', 'Podcasts', 'Telegram',
@@ -28,14 +28,14 @@ PHONE_FOLDERS = ['Documents', 'Download', 'Music', 'Recordings', 'Audiobooks', '
 
 
 def drive_dest(p):
-    """'Armazenamento interno/Android/media/.../WhatsApp Documents/a.pdf' -> 'Celular/WhatsApp Documents/a.pdf'.
+    """'Armazenamento interno/Android/media/.../WhatsApp Documents/a.pdf' -> 'Phone/WhatsApp Documents/a.pdf'.
     Sem o nome do armazenamento, o mesmo arquivo em dois celulares do grupo cai no mesmo lugar (fica o mais novo)."""
     sub = p.split('/', 1)[1]
     for inc in sorted(PHONE_FOLDERS, key=len, reverse=True):
         if sub.lower().startswith(inc.lower() + '/'):
             sub = inc.rsplit('/', 1)[-1] + sub[len(inc):]
             break
-    return 'Celular/' + '/'.join(safe_name(part) for part in sub.split('/'))
+    return 'Phone/' + '/'.join(safe_name(part) for part in sub.split('/'))
 
 
 def _ps(cmd, dev='', a='', b='', cancel=None):
